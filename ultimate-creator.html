@@ -1,0 +1,2219 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Ultimate AI Box Creator</title>
+<style>
+* {margin:0;padding:0;box-sizing:border-box}
+body {background:#000;color:#fff;font-family:Arial,sans-serif;overflow:hidden;height:100vh}
+
+/* AI BOX - Enhanced for live editing */
+.ai-box {
+  position:fixed;top:10px;left:50%;transform:translateX(-50%);width:600px;
+  background:rgba(5,5,5,0.98);border:3px solid #ff1493;border-radius:8px;padding:12px;
+  z-index:10000;box-shadow:0 5px 40px rgba(255,20,147,0.9);
+}
+.ai-title {font-size:10px;font-weight:bold;color:#ff1493;text-transform:uppercase;margin-bottom:6px;text-align:center}
+.ai-input {width:100%;padding:10px;background:rgba(0,0,0,0.7);border:2px solid #8a2be2;color:#fff;font-size:13px;border-radius:5px;resize:none;outline:none;height:50px}
+.ai-btn {width:48%;padding:10px;border:none;color:#fff;font-size:10px;font-weight:bold;border-radius:5px;cursor:pointer;text-transform:uppercase;margin-top:8px}
+.ai-create {background:linear-gradient(135deg,#ff1493,#8a2be2)}
+.ai-edit {background:linear-gradient(135deg,#00ff00,#00aa00)}
+.ai-buttons {display:flex;gap:2%;justify-content:space-between}
+
+/* MODE TOGGLE SWITCH */
+.mode-toggle {
+  position:fixed;
+  top:10px;
+  right:10px;
+  background:rgba(5,5,5,0.98);
+  border:2px solid #8a2be2;
+  border-radius:8px;
+  padding:10px;
+  z-index:10000;
+  box-shadow:0 5px 30px rgba(138,43,226,0.8);
+}
+.mode-title {
+  font-size:8px;
+  color:#8a2be2;
+  text-align:center;
+  margin-bottom:6px;
+  text-transform:uppercase;
+}
+.mode-switch {
+  display:flex;
+  gap:5px;
+}
+.mode-btn {
+  padding:8px 15px;
+  background:rgba(138,43,226,0.2);
+  border:2px solid rgba(138,43,226,0.4);
+  color:#8a2be2;
+  font-size:10px;
+  font-weight:bold;
+  border-radius:5px;
+  cursor:pointer;
+  text-transform:uppercase;
+  transition:all 0.3s;
+}
+.mode-btn.active {
+  background:#ff1493;
+  border-color:#ff1493;
+  color:#fff;
+  box-shadow:0 0 15px rgba(255,20,147,0.8);
+}
+.mode-btn:hover {
+  transform:scale(1.05);
+}
+
+/* RECORD AUTOMATION */
+.record-panel {
+  position:fixed;
+  bottom:10px;
+  right:10px;
+  background:rgba(5,5,5,0.98);
+  border:2px solid #ff1493;
+  border-radius:8px;
+  padding:12px;
+  z-index:10000;
+  box-shadow:0 5px 30px rgba(255,20,147,0.8);
+  width:180px;
+}
+.record-title {
+  font-size:9px;
+  color:#ff1493;
+  text-align:center;
+  margin-bottom:8px;
+  text-transform:uppercase;
+  font-weight:bold;
+}
+.record-btn {
+  width:100%;
+  padding:10px;
+  border:none;
+  color:#fff;
+  font-size:11px;
+  font-weight:bold;
+  border-radius:5px;
+  cursor:pointer;
+  text-transform:uppercase;
+  margin-bottom:6px;
+  transition:all 0.3s;
+}
+.record-start {
+  background:linear-gradient(135deg,#ff0000,#aa0000);
+}
+.record-stop {
+  background:linear-gradient(135deg,#666,#333);
+}
+.record-play {
+  background:linear-gradient(135deg,#00ff00,#00aa00);
+}
+.record-clear {
+  background:linear-gradient(135deg,#8a2be2,#4b0082);
+  padding:6px;
+  font-size:9px;
+}
+.recording {
+  animation:pulse-red 0.8s ease-in-out infinite;
+}
+@keyframes pulse-red {
+  0%,100% {box-shadow:0 0 10px rgba(255,0,0,0.5)}
+  50% {box-shadow:0 0 25px rgba(255,0,0,1)}
+}
+.record-status {
+  font-size:7px;
+  color:#8a2be2;
+  text-align:center;
+  margin-top:6px;
+  min-height:12px;
+}
+
+/* SCREEN RECORDER - SMALLER */
+.screen-recorder {
+  position:fixed;
+  bottom:10px;
+  left:10px;
+  background:rgba(5,5,5,0.98);
+  border:2px solid #ff1493;
+  border-radius:6px;
+  padding:8px;
+  z-index:10000;
+  box-shadow:0 5px 30px rgba(255,20,147,0.8);
+  width:140px;
+}
+
+/* RECORD AUTOMATION - SMALLER */
+.record-panel {
+  position:fixed;
+  bottom:10px;
+  right:10px;
+  background:rgba(5,5,5,0.98);
+  border:2px solid #ff1493;
+  border-radius:6px;
+  padding:8px;
+  z-index:10000;
+  box-shadow:0 5px 30px rgba(255,20,147,0.8);
+  width:140px;
+}
+
+.record-title {
+  font-size:7px;
+  color:#ff1493;
+  text-align:center;
+  margin-bottom:6px;
+  text-transform:uppercase;
+  font-weight:bold;
+}
+
+.record-btn {
+  width:100%;
+  padding:6px;
+  border:none;
+  color:#fff;
+  font-size:8px;
+  font-weight:bold;
+  border-radius:4px;
+  cursor:pointer;
+  text-transform:uppercase;
+  margin-bottom:4px;
+  transition:all 0.3s;
+}
+
+.record-status {
+  font-size:6px;
+  color:#8a2be2;
+  text-align:center;
+  margin-top:4px;
+  min-height:10px;
+}
+
+/* LIVE BEAT TAP - MOVED TO RIGHT SIDE */
+.beat-tapper {
+  position:fixed;
+  bottom:120px;
+  right:10px;
+  z-index:10000;
+}
+
+.tap-btn {
+  width:100px;
+  height:100px;
+  background:linear-gradient(135deg,#ff1493,#8a2be2);
+  border:4px solid #fff;
+  border-radius:50%;
+  color:#fff;
+  font-size:16px;
+  font-weight:900;
+  cursor:pointer;
+  text-transform:uppercase;
+  box-shadow:0 0 30px rgba(255,20,147,1);
+  transition:all 0.1s;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  flex-direction:column;
+}
+
+.tap-btn:active {
+  transform:scale(1.3);
+  box-shadow:0 0 60px rgba(255,20,147,1);
+}
+
+.master-title {
+  font-size:8px;
+  color:#00ff00;
+  text-align:center;
+  margin-bottom:6px;
+  text-transform:uppercase;
+  font-weight:bold;
+}
+
+.polish-btn {
+  width:100%;
+  padding:10px;
+  background:linear-gradient(135deg,#ff1493,#8a2be2,#00ffff);
+  background-size:200% 200%;
+  border:2px solid #fff;
+  color:#fff;
+  font-size:10px;
+  font-weight:900;
+  border-radius:5px;
+  cursor:pointer;
+  text-transform:uppercase;
+  margin-bottom:6px;
+  animation:rainbow-shift 3s ease infinite;
+  box-shadow:0 0 20px rgba(255,20,147,1);
+}
+
+.randomize-all-btn {
+  width:100%;
+  padding:8px;
+  background:linear-gradient(135deg,#ff00ff,#00ffff);
+  border:2px solid #fff;
+  color:#000;
+  font-size:8px;
+  font-weight:bold;
+  border-radius:4px;
+  cursor:pointer;
+  text-transform:uppercase;
+  box-shadow:0 0 15px rgba(255,0,255,0.8);
+  margin-bottom:4px;
+}
+
+.undo-save-grid {
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:4px;
+  margin-top:6px;
+}
+
+.undo-btn, .save-btn {
+  padding:6px;
+  background:rgba(138,43,226,0.8);
+  border:1px solid rgba(255,255,255,0.3);
+  color:#fff;
+  font-size:7px;
+  font-weight:bold;
+  border-radius:3px;
+  cursor:pointer;
+  text-transform:uppercase;
+}
+
+.undo-btn:hover, .save-btn:hover {
+  background:rgba(138,43,226,1);
+  transform:scale(1.05);
+}
+
+/* VIDEO TEXT EFFECT */
+.video-text {
+  background-clip:text;
+  -webkit-background-clip:text;
+  -webkit-text-fill-color:transparent;
+  background-size:cover;
+  background-position:center;
+}
+
+/* NEW BOX BUTTON */
+.new-box-btn {position:fixed;top:10px;left:10px;padding:8px 15px;background:linear-gradient(135deg,#00ff00,#00aa00);border:2px solid #fff;color:#000;font-size:11px;font-weight:bold;border-radius:6px;cursor:pointer;text-transform:uppercase;z-index:10000;box-shadow:0 3px 15px rgba(0,255,0,0.6)}
+
+/* LAYER SWITCHER */
+.layer-switcher {
+  position:fixed;
+  left:10px;
+  top:75px;
+  background:rgba(5,5,5,0.98);
+  border:2px solid #ff1493;
+  border-radius:6px;
+  padding:4px;
+  z-index:9500;
+  display:flex;
+  gap:4px;
+}
+
+.layer-btn {
+  padding:6px 12px;
+  background:rgba(138,43,226,0.3);
+  border:1px solid rgba(138,43,226,0.5);
+  color:#8a2be2;
+  font-size:8px;
+  font-weight:bold;
+  border-radius:3px;
+  cursor:pointer;
+  text-transform:uppercase;
+  transition:all 0.3s;
+}
+
+.layer-btn.active {
+  background:#ff1493;
+  border-color:#ff1493;
+  color:#fff;
+  box-shadow:0 0 10px rgba(255,20,147,0.8);
+}
+
+.layer-btn:hover {
+  transform:scale(1.05);
+}
+
+/* Hide layers by default */
+.panels-left.layer-2 {
+  display:none;
+}
+
+.panels-left.layer-1.active {
+  display:flex;
+}
+
+.panels-left.layer-2.active {
+  display:flex;
+}
+.panels-left,.panels-right {position:fixed;top:80px;display:flex;flex-direction:column;gap:4px;z-index:9000;max-height:calc(100vh - 90px);overflow-y:auto}
+.panels-left {left:10px}
+.panels-right {right:10px}
+.panel {background:rgba(0,0,0,0.95);border:1px solid rgba(138,43,226,0.25);border-radius:4px;padding:5px;width:130px;box-shadow:0 0 15px rgba(0,0,0,0.8),inset 0 0 10px rgba(138,43,226,0.05);backdrop-filter:blur(10px)}
+.panel:hover {border-color:rgba(255,20,147,0.5);box-shadow:0 0 20px rgba(255,20,147,0.3)}
+.ptitle {font-size:7px;font-weight:bold;color:#ff1493;text-transform:uppercase;margin-bottom:4px;padding-bottom:2px;border-bottom:1px solid rgba(138,43,226,0.3);text-align:center}
+.btn-grid {display:grid;grid-template-columns:repeat(4,1fr);gap:2px;margin-bottom:4px}
+.btn-sm {padding:3px;background:rgba(138,43,226,0.15);border:1px solid rgba(138,43,226,0.3);border-radius:2px;font-size:11px;text-align:center;cursor:pointer;transition:all 0.2s}
+.btn-sm:hover {background:rgba(138,43,226,0.4);transform:scale(1.1)}
+.btn-sm.active {background:#ff1493;border-color:#ff1493;box-shadow:0 0 8px rgba(255,20,147,0.6)}
+.sldr {width:100%;height:3px;margin:2px 0}
+.lbl {font-size:6px;color:#8a2be2;margin:2px 0 1px 0}
+.val {font-size:6px;color:#ff1493;font-weight:bold;float:right}
+.rnd {width:100%;padding:4px;background:linear-gradient(135deg,#8a2be2,#4b0082);border:none;color:#fff;font-size:6px;font-weight:bold;border-radius:2px;cursor:pointer;margin-top:2px}
+.big-btn {width:100%;padding:6px;background:linear-gradient(135deg,#ff1493,#8a2be2);border:none;color:#fff;font-size:7px;font-weight:bold;border-radius:3px;cursor:pointer;text-transform:uppercase;margin-top:4px}
+.clr {width:100%;height:18px;border:1px solid #8a2be2;border-radius:2px;cursor:pointer;margin:2px 0}
+
+/* THE BOX */
+.box {position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);min-width:20px;min-height:20px;border:4px solid #ff1493;border-radius:8px;background:rgba(20,20,20,0.95);box-shadow:0 0 50px rgba(255,20,147,1);z-index:5000;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.box textarea {background:transparent;border:none;color:#fff;font-size:32px;width:100%;height:100%;resize:none;outline:none;font-weight:bold;text-align:center;padding:20px}
+.box img,.box video {max-width:100%;max-height:100%;object-fit:contain}
+
+/* FLYER CANVAS MODE - Optional full-screen flyer */
+.flyer-mode {
+  position:fixed;
+  left:50%;
+  top:50%;
+  transform:translate(-50%,-50%);
+  width:1080px;
+  height:1920px;
+  max-width:90vw;
+  max-height:90vh;
+  background:#000;
+  border:4px solid #ff1493;
+  overflow:visible;
+  box-shadow:0 0 60px rgba(255,20,147,1);
+  z-index:4000;
+}
+
+.flyer-text {
+  position:absolute;
+  font-size:120px;
+  font-weight:900;
+  color:#fff;
+  text-align:center;
+  text-shadow:0 0 30px rgba(255,20,147,1);
+  letter-spacing:0.05em;
+  z-index:10;
+}
+
+.flyer-text span {
+  display:inline-block;
+  transition:all 0.1s;
+}
+
+/* BACKGROUND FLYER */
+.bg-flyer {position:fixed;top:0;left:0;width:100%;height:100%;background-size:contain;background-position:center;background-repeat:no-repeat;opacity:0.5;z-index:1;pointer-events:none;transition:opacity 0.3s}
+
+/* Breathing animated backgrounds */
+.bg-breathing {
+  position:absolute;
+  width:100%;
+  height:100%;
+  opacity:0.6;
+  z-index:1;
+  pointer-events:none;
+}
+
+.bg-mesh {
+  background:
+    radial-gradient(circle at 20% 30%, rgba(138,43,226,0.4) 0%, transparent 50%),
+    radial-gradient(circle at 80% 70%, rgba(255,20,147,0.4) 0%, transparent 50%),
+    radial-gradient(circle at 50% 50%, rgba(0,255,255,0.3) 0%, transparent 50%);
+  animation:breathe-mesh 4s ease-in-out infinite;
+}
+
+.bg-waves {
+  background:linear-gradient(45deg, transparent 30%, rgba(138,43,226,0.3) 50%, transparent 70%);
+  background-size:200% 200%;
+  animation:wave-move 8s ease-in-out infinite;
+}
+
+.bg-particles {
+  background-image:
+    radial-gradient(2px 2px at 20% 30%, white, transparent),
+    radial-gradient(2px 2px at 60% 70%, white, transparent),
+    radial-gradient(2px 2px at 50% 20%, white, transparent);
+  background-size:200% 200%;
+  animation:particles-float 10s linear infinite;
+}
+
+@keyframes breathe-mesh {
+  0%,100% {transform:scale(1);opacity:0.6}
+  50% {transform:scale(1.1);opacity:0.8}
+}
+
+@keyframes wave-move {
+  0% {background-position:0% 50%}
+  50% {background-position:100% 50%}
+  100% {background-position:0% 50%}
+}
+
+@keyframes particles-float {
+  0% {background-position:0% 0%}
+  100% {background-position:100% 100%}
+}
+
+/* MUSIC VISUALIZER */
+.music-viz {position:fixed;bottom:10px;left:50%;transform:translateX(-50%);width:400px;height:60px;background:rgba(0,0,0,0.8);border:2px solid #8a2be2;border-radius:8px;padding:10px;display:none;z-index:10000}
+.viz-bars {display:flex;gap:3px;height:100%;align-items:flex-end}
+.viz-bar {flex:1;background:linear-gradient(to top,#8a2be2,#ff1493);border-radius:2px 2px 0 0;transition:height 0.1s}
+
+/* ANIMATIONS - Expanded */
+@keyframes spin {from{transform:translate(-50%,-50%) rotate(0)}to{transform:translate(-50%,-50%) rotate(360deg)}}
+@keyframes pulse {0%,100%{transform:translate(-50%,-50%) scale(1)}50%{transform:translate(-50%,-50%) scale(1.2)}}
+@keyframes bounce {0%,100%{transform:translate(-50%,-50%) translateY(0)}50%{transform:translate(-50%,-50%) translateY(-30px)}}
+@keyframes shake {0%,100%{transform:translate(-50%,-50%)}25%{transform:translate(-50%,-50%) translateX(-15px)}75%{transform:translate(-50%,-50%) translateX(15px)}}
+@keyframes glow {0%,100%{filter:drop-shadow(0 0 10px currentColor)}50%{filter:drop-shadow(0 0 30px currentColor)}}
+@keyframes windmill {from{transform:translate(-50%,-50%) rotate(0)}to{transform:translate(-50%,-50%) rotate(360deg)}}
+@keyframes flip3d {0%{transform:translate(-50%,-50%) rotateY(0)}100%{transform:translate(-50%,-50%) rotateY(360deg)}}
+@keyframes spin3d {0%{transform:translate(-50%,-50%) rotateX(0) rotateY(0)}100%{transform:translate(-50%,-50%) rotateX(360deg) rotateY(360deg)}}
+@keyframes wave {0%{transform:translateY(0)}20%{transform:translateY(-10px)}40%{transform:translateY(0)}100%{transform:translateY(0)}}
+@keyframes glitch {0%,100%{transform:translate(0)}25%{transform:translate(-3px,3px)}50%{transform:translate(3px,-3px)}75%{transform:translate(-3px,-3px)}}
+@keyframes circle {0%{transform:translate(-50%,-50%) rotate(0) translateX(50px) rotate(0)}100%{transform:translate(-50%,-50%) rotate(360deg) translateX(50px) rotate(-360deg)}}
+@keyframes zigzag {0%,100%{transform:translate(-50%,-50%)}25%{transform:translate(-30%,-70%)}75%{transform:translate(-70%,-30%)}}
+@keyframes figure8 {0%{transform:translate(-50%,-50%)}25%{transform:translate(-30%,-30%) rotate(90deg)}50%{transform:translate(-50%,-50%) rotate(180deg)}75%{transform:translate(-70%,-70%) rotate(270deg)}100%{transform:translate(-50%,-50%) rotate(360deg)}}
+@keyframes orbit {0%{transform:translate(-50%,-50%) rotate(0) translateX(80px)}100%{transform:translate(-50%,-50%) rotate(360deg) translateX(80px)}}
+@keyframes spiral {0%{transform:translate(-50%,-50%) rotate(0) translateX(0)}100%{transform:translate(-50%,-50%) rotate(720deg) translateX(100px)}}
+@keyframes wave-path {0%,100%{transform:translate(-50%,-50%)}25%{transform:translate(-20%,-60%)}50%{transform:translate(-50%,-50%)}75%{transform:translate(-80%,-40%)}}
+
+.anim-spin{animation:spin 3s linear infinite}
+.anim-pulse{animation:pulse 1.5s ease-in-out infinite}
+.anim-bounce{animation:bounce 2s ease-in-out infinite}
+.anim-shake{animation:shake 0.5s ease-in-out infinite}
+.anim-glow{animation:glow 2s ease-in-out infinite}
+.anim-windmill{animation:windmill 4s linear infinite}
+.anim-flip3d{animation:flip3d 3s ease-in-out infinite;transform-style:preserve-3d}
+.anim-spin3d{animation:spin3d 6s linear infinite;transform-style:preserve-3d}
+.anim-wave{animation:wave 1s ease-in-out infinite}
+.anim-glitch{animation:glitch 0.3s ease-in-out infinite}
+.anim-circle{animation:circle 4s linear infinite}
+.anim-zigzag{animation:zigzag 3s ease-in-out infinite}
+.anim-figure8{animation:figure8 5s ease-in-out infinite}
+.anim-orbit{animation:orbit 5s linear infinite}
+.anim-spiral{animation:spiral 6s ease-in-out infinite}
+.anim-wave-path{animation:wave-path 4s ease-in-out infinite}
+</style>
+</head>
+<body>
+
+<!-- MODE TOGGLE SWITCH -->
+<div class="mode-toggle">
+  <div class="mode-title">⚙️ Edit Mode</div>
+  <div class="mode-switch">
+    <button class="mode-btn active" id="boxModeBtn" onclick="setMode('box')">📦 BOX</button>
+    <button class="mode-btn" id="bgModeBtn" onclick="setMode('background')">🖼️ BACKGROUND</button>
+  </div>
+</div>
+
+<!-- AI BOX - Enhanced for live editing -->
+<div class="ai-box">
+  <div class="ai-title">🤖 AI Control - Create OR Edit Anytime</div>
+  <textarea class="ai-input" id="aiInput" placeholder="CREATE: 'windmill video box' or 'red bouncing text'
+EDIT: 'make it bigger' or 'change to blue' or 'add spinning'"></textarea>
+  <div class="ai-buttons">
+    <button class="ai-btn ai-create" onclick="aiCreate()">✨ CREATE NEW</button>
+    <button class="ai-btn ai-edit" onclick="aiEdit()">⚡ EDIT CURRENT</button>
+  </div>
+</div>
+
+<!-- NEW BOX BUTTON -->
+<button class="new-box-btn" onclick="newBox()">➕ NEW</button>
+
+<!-- SCREEN RECORDER PANEL -->
+<div class="screen-recorder">
+  <div class="record-title">🎥 Screen Recorder</div>
+  <button class="record-btn record-start" id="screenRecBtn" onclick="startScreenRecord()">🔴 REC VIDEO</button>
+  <button class="record-btn record-stop" id="screenStopBtn" onclick="stopScreenRecord()" style="display:none">⏹️ STOP</button>
+  <button class="record-btn record-play" id="downloadBtn" onclick="downloadVideo()" style="display:none">💾 DOWNLOAD</button>
+  <div class="record-status" id="screenStatus"></div>
+</div>
+
+<!-- RECORD AUTOMATION PANEL -->
+<div class="record-panel">
+  <div class="record-title">🎬 Record Automation</div>
+  <button class="record-btn record-start" id="recordBtn" onclick="startRecord()">🔴 RECORD</button>
+  <button class="record-btn record-stop" id="stopBtn" onclick="stopRecord()" style="display:none">⏹️ STOP</button>
+  <button class="record-btn record-play" id="playAutoBtn" onclick="playAuto()" style="display:none">▶️ PLAY LOOP</button>
+  <button class="record-btn record-clear" id="clearAutoBtn" onclick="clearAuto()" style="display:none">🗑️ CLEAR</button>
+  <div class="record-status" id="recordStatus"></div>
+</div>
+
+<!-- LIVE BEAT TAP BUTTON - Always visible -->
+<div class="beat-tapper">
+  <button class="tap-btn" id="tapBtn" onmousedown="tapBeat()" ontouchstart="tapBeat()">
+    TAP<br>BEAT
+  </button>
+</div>
+
+<!-- LAYER SWITCHER -->
+<div class="layer-switcher">
+  <button class="layer-btn active" onclick="switchLayer(1)">L1</button>
+  <button class="layer-btn" onclick="switchLayer(2)">L2</button>
+</div>
+
+<!-- LEFT PANELS --><div class="panels-left layer-1 active">
+  <div class="panel">
+    <div class="ptitle">📝 Text Generator</div>
+    <button class="big-btn" onclick="genText()">🎲 GENERATE TEXT</button>
+    <button class="rnd" onclick="randTextPos()">📍 RANDOM POS</button>
+    <button class="rnd" onclick="randTextSize()">📏 RANDOM SIZE</button>
+    <button class="rnd" onclick="randTextFont()">🔤 RANDOM FONT</button>
+  </div>
+  
+  <div class="panel">
+    <div class="ptitle">📐 Size</div>
+    <div class="lbl">Width <span class="val" id="wVal">200px</span></div>
+    <input type="range" class="sldr" id="wSlider" min="20" max="800" value="200" oninput="updateW()">
+    <div class="lbl">Height <span class="val" id="hVal">150px</span></div>
+    <input type="range" class="sldr" id="hSlider" min="20" max="600" value="150" oninput="updateH()">
+    <button class="rnd" onclick="randSize()">🎲 RANDOM</button>
+  </div>
+  
+  <div class="panel">
+    <div class="ptitle">🎨 Colors</div>
+    <div class="lbl">Text</div>
+    <input type="color" class="clr" id="txtClr" value="#ffffff" onchange="updateColors()">
+    <div class="lbl">BG</div>
+    <input type="color" class="clr" id="bgClr" value="#141414" onchange="updateColors()">
+    <div class="lbl">Border</div>
+    <input type="color" class="clr" id="brdClr" value="#ff1493" onchange="updateColors()">
+    <button class="rnd" onclick="randColors()">🎲 RANDOM</button>
+  </div>
+  
+  <div class="panel" id="chopAdjustPanel" style="display:none">
+    <div class="ptitle">✂️ Adjust Chopped Piece</div>
+    <div class="lbl">Move X <span class="val" id="chopXVal">0px</span></div>
+    <input type="range" class="sldr" id="chopXSlider" min="-500" max="500" value="0" oninput="adjustChopX()">
+    <div class="lbl">Move Y <span class="val" id="chopYVal">0px</span></div>
+    <input type="range" class="sldr" id="chopYSlider" min="-500" max="500" value="0" oninput="adjustChopY()">
+    <div class="lbl">Zoom <span class="val" id="chopZVal">100%</span></div>
+    <input type="range" class="sldr" id="chopZSlider" min="50" max="300" value="100" oninput="adjustChopZoom()">
+    <button class="rnd" onclick="lockChop()">🔒 LOCK IT</button>
+  </div>
+  
+  <div class="panel">
+    <div class="ptitle">🖼️ Frame</div>
+    <div class="btn-grid">
+      <div class="btn-sm" onclick="setFrame('single')">1️⃣</div>
+      <div class="btn-sm" onclick="setFrame('double')">2️⃣</div>
+      <div class="btn-sm" onclick="setFrame('triple')">3️⃣</div>
+      <div class="btn-sm" onclick="setFrame('neon')">💫</div>
+    </div>
+    <button class="rnd" onclick="randFrame()">🎲 RANDOM</button>
+  </div>
+  
+  <div class="panel">
+    <div class="ptitle">📁 Media</div>
+    <div class="btn-grid">
+      <div class="btn-sm" onclick="document.getElementById('imgUp').click()">🖼️</div>
+      <div class="btn-sm" onclick="document.getElementById('vidUp').click()">🎥</div>
+      <div class="btn-sm" onclick="clearMedia()">📝</div>
+      <div class="btn-sm" onclick="clearBox()">🗑️</div>
+    </div>
+    <input type="file" id="imgUp" accept="image/*" style="display:none" onchange="upImg(event)">
+    <input type="file" id="vidUp" accept="video/*" style="display:none" onchange="upVid(event)">
+  </div>
+  
+  <div class="panel">
+    <div class="ptitle">🎵 Music Sync</div>
+    <input type="file" id="musicUp" accept="audio/*" style="display:none" onchange="upMusic(event)">
+    <button class="big-btn" onclick="document.getElementById('musicUp').click()">🎵 UPLOAD</button>
+    <button class="big-btn" id="playMusic" style="display:none" onclick="toggleMusic()">▶️ PLAY</button>
+    <div class="lbl">Beat Strength <span class="val" id="beatStr">50%</span></div>
+    <input type="range" class="sldr" id="beatSlider" min="10" max="100" value="50" oninput="updateBeat()">
+    <div class="lbl">Beat Mode</div>
+    <div class="btn-grid">
+      <div class="btn-sm" onclick="setBeatMode('letters')">🔤</div>
+      <div class="btn-sm" onclick="setBeatMode('full')">📝</div>
+      <div class="btn-sm" onclick="setBeatMode('off')">❌</div>
+    </div>
+  </div>
+  
+  <div class="panel">
+    <div class="ptitle">🖼️ Flyer</div>
+    <input type="file" id="flyerUp" accept="image/*" style="display:none" onchange="upFlyer(event)">
+    <div class="btn-grid">
+      <div class="btn-sm" onclick="document.getElementById('flyerUp').click()">📄</div>
+      <div class="btn-sm" onclick="clearFlyer()">🗑️</div>
+      <div class="btn-sm" onclick="smartChop()">✂️</div>
+      <div class="btn-sm" onclick="toggleFlyerMode()">📐</div>
+    </div>
+    <div class="lbl">Opacity <span class="val" id="flyOp">50%</span></div>
+    <input type="range" class="sldr" id="flyOpSlider" min="10" max="100" value="50" oninput="updateFlyOp()">
+    <div class="lbl">Background <span class="val" id="bgType">Normal</span></div>
+    <div class="btn-grid">
+      <div class="btn-sm" onclick="setBgBreathing('mesh')">🌊</div>
+      <div class="btn-sm" onclick="setBgBreathing('waves')">〰️</div>
+      <div class="btn-sm" onclick="setBgBreathing('particles')">✨</div>
+      <div class="btn-sm" onclick="setBgBreathing('none')">❌</div>
+    </div>
+  </div>
+  
+  <div class="panel">
+    <div class="ptitle">💾 Save</div>
+    <button class="big-btn" onclick="saveBox()">✅ SAVE</button>
+    <button class="rnd" onclick="saveTemplate()">📋 TEMPLATE</button>
+    <button class="rnd" onclick="generateVar()">🎲 VARIATION</button>
+  </div>
+</div>
+
+<!-- LEFT PANELS - LAYER 2 -->
+<div class="panels-left layer-2">
+  <div class="panel">
+    <div class="ptitle">🥁 Beat Tap</div>
+    <button class="record-btn record-start" id="tapRecBtn" onclick="startTapRecord()" style="margin-bottom:4px;font-size:7px">🔴 REC</button>
+    <button class="record-btn record-stop" id="tapStopBtn" onclick="stopTapRecord()" style="display:none;margin-bottom:4px;font-size:7px">⏹️ STOP</button>
+    <button class="record-btn record-play" id="tapPlayBtn" onclick="playTapLoop()" style="display:none;margin-bottom:4px;font-size:7px">▶️ LOOP</button>
+    <div class="lbl">Snap <span class="val" id="snapVal">Med</span></div>
+    <input type="range" class="sldr" id="snapSlider" min="1" max="3" value="2" oninput="updateSnap()">
+  </div>
+  
+  <div class="panel">
+    <div class="ptitle">📝 Text Effects</div>
+    <div class="btn-grid">
+      <div class="btn-sm" onclick="setTextEffect('wave')">🌊</div>
+      <div class="btn-sm" onclick="setTextEffect('glitch')">⚡</div>
+      <div class="btn-sm" onclick="setTextEffect('float')">☁️</div>
+      <div class="btn-sm" onclick="setTextEffect('none')">❌</div>
+    </div>
+  </div>
+  
+  <div class="panel">
+    <div class="ptitle">🍎 Apple Effects</div>
+    <div class="btn-grid">
+      <div class="btn-sm" onclick="appleTextBig()">📏</div>
+      <div class="btn-sm" onclick="appleTextSmall()">🔻</div>
+      <div class="btn-sm" onclick="appleTextMorph()">🔄</div>
+      <div class="btn-sm" onclick="appleTextPulse()">💓</div>
+    </div>
+  </div>
+  
+  <div class="panel">
+    <div class="ptitle">🎨 Presets</div>
+    <button class="big-btn" onclick="loadPreset('club')">🎧 CLUB</button>
+    <button class="big-btn" onclick="loadPreset('neon')">💫 NEON</button>
+    <button class="big-btn" onclick="loadPreset('minimal')">⚪ MINIMAL</button>
+    <button class="big-btn" onclick="loadPreset('wild')">🔥 WILD</button>
+  </div>
+  
+  <div class="panel">
+    <div class="ptitle">💎 Master</div>
+    <button class="polish-btn" style="padding:8px;font-size:8px" onclick="polishEverything()">✨ POLISH</button>
+    <button class="randomize-all-btn" style="padding:6px;font-size:7px" onclick="randomizeEverything()">🎲 ALL</button>
+    <div class="undo-save-grid">
+      <button class="undo-btn" onclick="undo()">⏪</button>
+      <button class="undo-btn" onclick="undo2()">x2</button>
+      <button class="undo-btn" onclick="undo3()">x3</button>
+      <button class="save-btn" onclick="saveProject()">💾</button>
+    </div>
+    <button class="save-btn" onclick="saveAs()" style="margin-top:4px;width:100%;font-size:6px">💾 AS</button>
+  </div>
+</div>
+
+<!-- RIGHT PANELS --><div class="panels-right">
+  <div class="panel">
+    <div class="ptitle">🎬 Animation</div>
+    <button class="big-btn" id="pauseBtn" onclick="togglePause()">⏸️ PAUSE</button>
+    <div class="btn-grid">
+      <div class="btn-sm active" onclick="setAnim(this,'none')">❌</div>
+      <div class="btn-sm" onclick="setAnim(this,'spin')">🌀</div>
+      <div class="btn-sm" onclick="setAnim(this,'pulse')">💓</div>
+      <div class="btn-sm" onclick="setAnim(this,'bounce')">⬆️</div>
+      <div class="btn-sm" onclick="setAnim(this,'shake')">📳</div>
+      <div class="btn-sm" onclick="setAnim(this,'glow')">✨</div>
+      <div class="btn-sm" onclick="setAnim(this,'windmill')">⚙️</div>
+      <div class="btn-sm" onclick="setAnim(this,'flip3d')">🔄</div>
+      <div class="btn-sm" onclick="setAnim(this,'spin3d')">🌐</div>
+    </div>
+    <button class="rnd" onclick="randAnim()">🎲 RANDOM</button>
+  </div>
+  
+  <div class="panel">
+    <div class="ptitle">📝 Text FX</div>
+    <div class="btn-grid">
+      <div class="btn-sm" onclick="setTextAnim(this,'wave')">🌊</div>
+      <div class="btn-sm" onclick="setTextAnim(this,'glitch')">⚡</div>
+      <div class="btn-sm" onclick="setTextAnim(this,'none')">❌</div>
+    </div>
+  </div>
+  
+  <div class="panel">
+    <div class="ptitle">🎭 Motion Path</div>
+    <div class="btn-grid">
+      <div class="btn-sm" onclick="setMotion(this,'circle')">⭕</div>
+      <div class="btn-sm" onclick="setMotion(this,'zigzag')">⚡</div>
+      <div class="btn-sm" onclick="setMotion(this,'figure8')">8️⃣</div>
+      <div class="btn-sm" onclick="setMotion(this,'orbit')">🛸</div>
+      <div class="btn-sm" onclick="setMotion(this,'spiral')">🌀</div>
+      <div class="btn-sm" onclick="setMotion(this,'wave-path')">〰️</div>
+      <div class="btn-sm" onclick="setMotion(this,'none')">❌</div>
+    </div>
+    <button class="rnd" onclick="randMotion()">🎲 RANDOM</button>
+  </div>
+  
+  <div class="panel">
+    <div class="ptitle">🎲 3D</div>
+    <div class="lbl">Rotate X <span class="val" id="rxVal">0°</span></div>
+    <input type="range" class="sldr" id="rxSlider" min="0" max="360" value="0" oninput="update3D()">
+    <div class="lbl">Rotate Y <span class="val" id="ryVal">0°</span></div>
+    <input type="range" class="sldr" id="rySlider" min="0" max="360" value="0" oninput="update3D()">
+    <button class="rnd" onclick="rand3D()">🎲 RANDOM</button>
+  </div>
+  
+  <div class="panel">
+    <div class="ptitle">✨ Effects</div>
+    <div class="lbl">Font <span class="val" id="fsVal">32px</span></div>
+    <input type="range" class="sldr" id="fsSlider" min="12" max="80" value="32" oninput="updateFS()">
+    <div class="lbl">Rotate <span class="val" id="rotVal">0°</span></div>
+    <input type="range" class="sldr" id="rotSlider" min="0" max="360" value="0" oninput="updateRot()">
+    <button class="rnd" onclick="randFX()">🎲 RANDOM</button>
+  </div>
+  
+  <div class="panel">
+    <div class="ptitle">🌈 BG Effects</div>
+    <div class="btn-grid">
+      <div class="btn-sm" onclick="setBgFx('pulse')">💓</div>
+      <div class="btn-sm" onclick="setBgFx('shift')">🌈</div>
+      <div class="btn-sm" onclick="setBgFx('hypno')">👁️</div>
+      <div class="btn-sm" onclick="setBgFx('none')">❌</div>
+    </div>
+    <button class="rnd" onclick="randBgFx()">🎲 RANDOM</button>
+  </div>
+</div>
+
+<div class="music-viz" id="musicViz">
+  <div class="viz-bars" id="vizBars"></div>
+</div>
+
+<script>
+let currentBox = null;
+let paused = false;
+let currentAnim = 'none';
+let finishedBoxes = [];
+let bgFlyer = null;
+let audioContext, analyser, audioSource, audioElement, dataArray;
+let isPlaying = false;
+let beatStrength = 50;
+let currentTemplate = null;
+let editMode = 'box'; // 'box' or 'background'
+
+// AUTOMATION RECORDING
+let isRecording = false;
+let recordedActions = [];
+let recordStartTime = 0;
+let autoPlayInterval = null;
+let autoPlayIndex = 0;
+let beatMode = 'off'; // 'off', 'letters', 'full'
+let breathingBgActive = false;
+let flyerModeActive = false;
+
+// SCREEN RECORDING
+let mediaRecorder;
+let recordedChunks = [];
+let screenStream;
+
+// LIVE BEAT TAP
+let tapRecording = false;
+let tapPattern = [];
+let tapStartTime = 0;
+let tapPlayInterval = null;
+let snapSpeed = 150; // milliseconds - how fast things react
+let lastTapTime = 0;
+
+function updateSnap() {
+  const val = document.getElementById('snapSlider').value;
+  if (val == 1) {
+    snapSpeed = 50;
+    document.getElementById('snapVal').textContent = 'Fast';
+  } else if (val == 2) {
+    snapSpeed = 150;
+    document.getElementById('snapVal').textContent = 'Med';
+  } else {
+    snapSpeed = 300;
+    document.getElementById('snapVal').textContent = 'Slow';
+  }
+}
+
+function tapBeat() {
+  const now = Date.now();
+  
+  // Prevent double-taps too fast
+  if (now - lastTapTime < 50) return;
+  lastTapTime = now;
+  
+  // Record tap if recording
+  if (tapRecording) {
+    const timeSinceStart = now - tapStartTime;
+    tapPattern.push(timeSinceStart);
+  }
+  
+  // Visual feedback on tap button
+  const btn = document.getElementById('tapBtn');
+  btn.style.transform = 'scale(1.3)';
+  btn.style.boxShadow = '0 0 80px rgba(255,20,147,1)';
+  setTimeout(() => {
+    btn.style.transform = 'scale(1)';
+    btn.style.boxShadow = '0 0 40px rgba(255,20,147,1)';
+  }, snapSpeed);
+  
+  // PULSE EVERYTHING ON TAP
+  pulseBeat();
+}
+
+function pulseBeat() {
+  const strength = beatStrength / 100;
+  
+  // Pulse all boxes
+  document.querySelectorAll('.box').forEach(box => {
+    if (beatMode === 'letters') {
+      // Letter-by-letter pulse
+      const ta = box.querySelector('textarea');
+      if (ta && ta.value) {
+        const letters = ta.value.split('');
+        letters.forEach((char, i) => {
+          setTimeout(() => {
+            const span = document.createElement('span');
+            span.textContent = char;
+            span.style.cssText = `
+              display:inline-block;
+              transform:scale(${1 + strength * 0.5});
+              color:hsl(${Math.random() * 360}, 100%, 70%);
+              transition:all ${snapSpeed}ms;
+            `;
+            setTimeout(() => {
+              span.style.transform = 'scale(1)';
+              span.style.color = ta.style.color || '#fff';
+            }, snapSpeed);
+          }, i * 30);
+        });
+      }
+    } else if (beatMode === 'full') {
+      // Full box pulse
+      const currentTransform = box.style.transform || '';
+      box.style.transition = `all ${snapSpeed}ms`;
+      box.style.transform = currentTransform + ` scale(${1 + strength * 0.2})`;
+      setTimeout(() => {
+        box.style.transform = currentTransform;
+      }, snapSpeed);
+    }
+  });
+  
+  // Pulse background
+  if (bgFlyer) {
+    bgFlyer.style.transition = `all ${snapSpeed}ms`;
+    bgFlyer.style.filter = `brightness(${1 + strength * 0.4})`;
+    setTimeout(() => {
+      bgFlyer.style.filter = 'brightness(1)';
+    }, snapSpeed);
+  }
+  
+  // Pulse body background
+  document.body.style.transition = `all ${snapSpeed}ms`;
+  document.body.style.filter = `brightness(${1 + strength * 0.2})`;
+  setTimeout(() => {
+    document.body.style.filter = 'brightness(1)';
+  }, snapSpeed);
+}
+
+function startTapRecord() {
+  tapRecording = true;
+  tapPattern = [];
+  tapStartTime = Date.now();
+  
+  document.getElementById('tapRecBtn').style.display = 'none';
+  document.getElementById('tapStopBtn').style.display = 'block';
+  
+  alert('🔴 RECORDING TAPS!\n\nTap the beat button to record your rhythm!\nClick STOP when done!');
+}
+
+function stopTapRecord() {
+  tapRecording = false;
+  
+  document.getElementById('tapRecBtn').style.display = 'block';
+  document.getElementById('tapStopBtn').style.display = 'none';
+  document.getElementById('tapPlayBtn').style.display = 'block';
+  
+  alert(`⏹️ TAP RECORDING STOPPED!\n\nRecorded ${tapPattern.length} taps!\nClick LOOP to play your beat pattern forever!`);
+}
+
+function playTapLoop() {
+  if (tapPattern.length === 0) return alert('No taps recorded!');
+  
+  if (tapPlayInterval) {
+    // Stop loop
+    clearInterval(tapPlayInterval);
+    tapPlayInterval = null;
+    document.getElementById('tapPlayBtn').textContent = '▶️ LOOP';
+    return;
+  }
+  
+  // Start loop
+  document.getElementById('tapPlayBtn').textContent = '⏸️ STOP';
+  
+  let tapIndex = 0;
+  let lastTapTimestamp = 0;
+  
+  function playNextTap() {
+    if (tapIndex >= tapPattern.length) {
+      // Loop back to start
+      tapIndex = 0;
+      lastTapTimestamp = 0;
+      setTimeout(playNextTap, 200); // Small gap before loop
+      return;
+    }
+    
+    const tapTime = tapPattern[tapIndex];
+    const delay = tapIndex === 0 ? 0 : tapTime - lastTapTimestamp;
+    
+    setTimeout(() => {
+      pulseBeat();
+      lastTapTimestamp = tapTime;
+      tapIndex++;
+      playNextTap();
+    }, delay);
+  }
+  
+  playNextTap();
+  
+  alert('🔁 TAP LOOP PLAYING!\n\nYour beat pattern is looping!\nClick STOP to stop!');
+}
+
+// UNDO SYSTEM - 3 LEVELS
+let undoHistory = [];
+let maxUndoLevels = 3;
+
+function saveState() {
+  const state = {
+    boxes: Array.from(document.querySelectorAll('.box')).map(box => ({
+      html: box.outerHTML,
+      left: box.style.left,
+      top: box.style.top
+    })),
+    bgFlyer: bgFlyer ? {
+      backgroundImage: bgFlyer.style.backgroundImage,
+      opacity: bgFlyer.style.opacity,
+      className: bgFlyer.className
+    } : null,
+    bgColor: document.body.style.background
+  };
+  
+  undoHistory.push(state);
+  if (undoHistory.length > maxUndoLevels) {
+    undoHistory.shift(); // Keep only last 3
+  }
+}
+
+function restoreState(stepsBack = 1) {
+  if (undoHistory.length < stepsBack) {
+    alert(`⚠️ Only ${undoHistory.length} undo levels available!`);
+    return;
+  }
+  
+  // Remove states we're undoing
+  for (let i = 0; i < stepsBack - 1; i++) {
+    undoHistory.pop();
+  }
+  
+  const state = undoHistory.pop();
+  if (!state) return;
+  
+  // Restore boxes
+  document.querySelectorAll('.box').forEach(box => box.remove());
+  state.boxes.forEach(boxData => {
+    const temp = document.createElement('div');
+    temp.innerHTML = boxData.html;
+    const box = temp.firstChild;
+    box.style.left = boxData.left;
+    box.style.top = boxData.top;
+    document.body.appendChild(box);
+  });
+  
+  // Restore background
+  if (state.bgFlyer && bgFlyer) {
+    bgFlyer.style.backgroundImage = state.bgFlyer.backgroundImage;
+    bgFlyer.style.opacity = state.bgFlyer.opacity;
+    bgFlyer.className = state.bgFlyer.className;
+  }
+  document.body.style.background = state.bgColor;
+}
+
+function undo() {
+  restoreState(1);
+  alert('⏪ Undone 1 step!');
+}
+
+function undo2() {
+  restoreState(2);
+  alert('⏪ Undone 2 steps!');
+}
+
+function undo3() {
+  restoreState(3);
+  alert('⏪ Undone 3 steps!');
+}
+
+const textSamples = [
+  "AMAZING","EPIC","WOW","FIRE","VIBES","ENERGY","POWER","DREAM","RISE","SHINE",
+  "INCREDIBLE","STUNNING","LEGENDARY","INTENSE","RADICAL","AWESOME","BEAST MODE",
+  "UNSTOPPABLE","LIMITLESS","FEARLESS","POWERFUL","DYNAMIC","EXPLOSIVE","ICONIC"
+];
+
+const fonts = ["Arial","Courier","Georgia","Impact","Tahoma","Verdana","Comic Sans MS","Trebuchet MS"];
+
+function newBox() {
+  if (currentBox) return alert('⚠️ Save current box first!');
+  const box = document.createElement('div');
+  box.className = 'box';
+  box.id = 'currentBox';
+  const ta = document.createElement('textarea');
+  ta.placeholder = 'Type...';
+  ta.id = 'boxText';
+  box.appendChild(ta);
+  document.body.appendChild(box);
+  currentBox = box;
+  ta.focus();
+}
+
+// TEXT GENERATOR
+function genText() {
+  if (!currentBox) newBox();
+  const ta = document.getElementById('boxText');
+  if (ta) {
+    ta.value = textSamples[Math.floor(Math.random() * textSamples.length)];
+    randTextSize();
+    randTextPos();
+    randColors();
+  }
+}
+
+function randTextPos() {
+  if (!currentBox) return;
+  const x = Math.random() * (window.innerWidth - 300) + 150;
+  const y = Math.random() * (window.innerHeight - 200) + 100;
+  currentBox.style.left = x + 'px';
+  currentBox.style.top = y + 'px';
+  currentBox.style.transform = 'none';
+}
+
+function randTextSize() {
+  const s = Math.floor(Math.random() * 60) + 20;
+  document.getElementById('fsSlider').value = s;
+  updateFS();
+}
+
+function randTextFont() {
+  if (!currentBox) return;
+  const ta = document.getElementById('boxText');
+  if (ta) ta.style.fontFamily = fonts[Math.floor(Math.random() * fonts.length)];
+}
+
+// AI CREATE
+function aiCreate() {
+  const input = document.getElementById('aiInput').value.toLowerCase();
+  if (!input.trim()) return alert('Describe what you want!');
+  if (currentBox) return alert('⚠️ Save current box first!');
+  
+  let w=200,h=150,fs=32,color='#ffffff',bg='#141414',brd='#ff1493',anim='none';
+  
+  if (input.includes('small')) {w=150;h=100;fs=20}
+  else if (input.includes('large')||input.includes('big')) {w=350;h=250;fs=48}
+  else if (input.includes('huge')) {w=500;h=350;fs=60}
+  
+  if (input.includes('red')) color='#ff0000';
+  else if (input.includes('blue')) color='#0000ff';
+  else if (input.includes('green')) color='#00ff00';
+  else if (input.includes('purple')) color='#8a2be2';
+  else if (input.includes('pink')) color='#ff1493';
+  else if (input.includes('yellow')) color='#ffff00';
+  
+  if (input.includes('windmill')) anim='windmill';
+  else if (input.includes('spin')&&input.includes('3d')) anim='spin3d';
+  else if (input.includes('flip')&&input.includes('3d')) anim='flip3d';
+  else if (input.includes('3d')) anim='flip3d';
+  else if (input.includes('spin')) anim='spin';
+  else if (input.includes('bounce')) anim='bounce';
+  else if (input.includes('pulse')) anim='pulse';
+  else if (input.includes('shake')) anim='shake';
+  else if (input.includes('glow')) anim='glow';
+  
+  const box = document.createElement('div');
+  box.className = 'box';
+  box.id = 'currentBox';
+  box.style.width = w+'px';
+  box.style.height = h+'px';
+  if (anim!=='none') box.classList.add('anim-'+anim);
+  
+  const ta = document.createElement('textarea');
+  ta.placeholder = 'Type...';
+  ta.id = 'boxText';
+  ta.style.fontSize = fs+'px';
+  ta.style.color = color;
+  box.style.background = bg;
+  box.style.borderColor = brd;
+  box.appendChild(ta);
+  
+  document.body.appendChild(box);
+  currentBox = box;
+  currentAnim = anim;
+  
+  document.getElementById('wSlider').value=w;
+  document.getElementById('hSlider').value=h;
+  document.getElementById('fsSlider').value=fs;
+  document.getElementById('txtClr').value=color;
+  document.getElementById('bgClr').value=bg;
+  document.getElementById('brdClr').value=brd;
+  updateW();updateH();updateFS();updateColors();
+  
+  document.getElementById('aiInput').value='';
+  ta.focus();
+  alert('✅ AI Created! Now adjust with panels or ask AI to edit!');
+}
+
+// AI EDIT - LIVE EDITING!
+function aiEdit() {
+  const input = document.getElementById('aiInput').value.toLowerCase();
+  if (!input.trim()) return alert('Tell AI what to change!');
+  if (!currentBox) return alert('Create a box first!');
+  
+  // SIZE
+  if (input.includes('bigger')||input.includes('larger')) {
+    const w = Math.min(600, parseInt(document.getElementById('wSlider').value) + 100);
+    const h = Math.min(400, parseInt(document.getElementById('hSlider').value) + 80);
+    document.getElementById('wSlider').value = w;
+    document.getElementById('hSlider').value = h;
+    updateW();updateH();
+  } else if (input.includes('smaller')) {
+    const w = Math.max(100, parseInt(document.getElementById('wSlider').value) - 100);
+    const h = Math.max(80, parseInt(document.getElementById('hSlider').value) - 80);
+    document.getElementById('wSlider').value = w;
+    document.getElementById('hSlider').value = h;
+    updateW();updateH();
+  }
+  
+  // COLORS
+  if (input.includes('red')) {document.getElementById('txtClr').value='#ff0000';updateColors()}
+  else if (input.includes('blue')) {document.getElementById('txtClr').value='#0000ff';updateColors()}
+  else if (input.includes('green')) {document.getElementById('txtClr').value='#00ff00';updateColors()}
+  else if (input.includes('purple')) {document.getElementById('txtClr').value='#8a2be2';updateColors()}
+  else if (input.includes('pink')) {document.getElementById('txtClr').value='#ff1493';updateColors()}
+  else if (input.includes('yellow')) {document.getElementById('txtClr').value='#ffff00';updateColors()}
+  
+  // ANIMATION
+  if (input.includes('spin')) {currentBox.className='box';currentBox.classList.add('anim-spin');currentAnim='spin'}
+  else if (input.includes('bounce')) {currentBox.className='box';currentBox.classList.add('anim-bounce');currentAnim='bounce'}
+  else if (input.includes('pulse')) {currentBox.className='box';currentBox.classList.add('anim-pulse');currentAnim='pulse'}
+  else if (input.includes('shake')) {currentBox.className='box';currentBox.classList.add('anim-shake');currentAnim='shake'}
+  else if (input.includes('glow')) {currentBox.className='box';currentBox.classList.add('anim-glow');currentAnim='glow'}
+  else if (input.includes('3d')) {currentBox.className='box';currentBox.classList.add('anim-flip3d');currentAnim='flip3d'}
+  else if (input.includes('stop')||input.includes('remove')) {currentBox.className='box';currentAnim='none'}
+  
+  document.getElementById('aiInput').value='';
+  alert('✅ AI Edited!');
+}
+// UPDATE FUNCTIONS
+function updateW(){document.getElementById('wVal').textContent=document.getElementById('wSlider').value+'px';if(currentBox)currentBox.style.width=document.getElementById('wSlider').value+'px'}
+function updateH(){document.getElementById('hVal').textContent=document.getElementById('hSlider').value+'px';if(currentBox)currentBox.style.height=document.getElementById('hSlider').value+'px'}
+function updateFS(){const v=document.getElementById('fsSlider').value;document.getElementById('fsVal').textContent=v+'px';const ta=document.getElementById('boxText');if(ta)ta.style.fontSize=v+'px'}
+function updateRot(){const v=document.getElementById('rotSlider').value;document.getElementById('rotVal').textContent=v+'°';if(currentBox&&!currentBox.classList.contains('anim-spin')&&!currentBox.classList.contains('anim-windmill'))currentBox.style.transform=`translate(-50%,-50%) rotate(${v}deg)`}
+function updateColors(){const txt=document.getElementById('txtClr').value;const bg=document.getElementById('bgClr').value;const brd=document.getElementById('brdClr').value;const ta=document.getElementById('boxText');if(ta)ta.style.color=txt;if(currentBox){currentBox.style.background=bg;currentBox.style.borderColor=brd}}
+function update3D(){const rx=document.getElementById('rxSlider').value;const ry=document.getElementById('rySlider').value;document.getElementById('rxVal').textContent=rx+'°';document.getElementById('ryVal').textContent=ry+'°';if(currentBox)currentBox.style.transform=`translate(-50%,-50%) rotateX(${rx}deg) rotateY(${ry}deg)`}
+function updateFlyOp(){const v=document.getElementById('flyOpSlider').value;document.getElementById('flyOp').textContent=v+'%';if(bgFlyer)bgFlyer.style.opacity=v/100}
+function updateBeat(){beatStrength=document.getElementById('beatSlider').value;document.getElementById('beatStr').textContent=beatStrength+'%'}
+
+// RANDOM FUNCTIONS
+function randSize(){document.getElementById('wSlider').value=Math.floor(Math.random()*780)+20;document.getElementById('hSlider').value=Math.floor(Math.random()*580)+20;updateW();updateH()}
+function randColors(){document.getElementById('txtClr').value='#'+Math.floor(Math.random()*16777215).toString(16).padStart(6,'0');document.getElementById('bgClr').value='#'+Math.floor(Math.random()*16777215).toString(16).padStart(6,'0');document.getElementById('brdClr').value='#'+Math.floor(Math.random()*16777215).toString(16).padStart(6,'0');updateColors()}
+function randAnim(){const anims=['none','spin','pulse','bounce','shake','glow','windmill','flip3d','spin3d'];const r=anims[Math.floor(Math.random()*anims.length)];if(currentBox){currentBox.className='box';if(r!=='none')currentBox.classList.add('anim-'+r);currentAnim=r}}
+function randFX(){document.getElementById('fsSlider').value=Math.floor(Math.random()*68)+12;document.getElementById('rotSlider').value=Math.floor(Math.random()*360);updateFS();updateRot()}
+function randFrame(){const frames=['single','double','triple','neon'];setFrame(frames[Math.floor(Math.random()*frames.length)])}
+function rand3D(){document.getElementById('rxSlider').value=Math.floor(Math.random()*360);document.getElementById('rySlider').value=Math.floor(Math.random()*360);update3D()}
+function randMotion(){const motions=['circle','zigzag','figure8','orbit','spiral','wave-path','none'];const r=motions[Math.floor(Math.random()*motions.length)];if(currentBox){currentBox.classList.remove('anim-circle','anim-zigzag','anim-figure8','anim-orbit','anim-spiral','anim-wave-path');if(r!=='none')currentBox.classList.add('anim-'+r)}}
+function randBgFx(){const fxs=['pulse','shift','hypno','none'];setBgFx(fxs[Math.floor(Math.random()*fxs.length)])}
+
+// ANIMATION CONTROLS
+function togglePause(){paused=!paused;const btn=document.getElementById('pauseBtn');if(paused){if(currentBox&&currentAnim!=='none')currentBox.classList.remove('anim-'+currentAnim);btn.textContent='▶️ PLAY';btn.style.background='linear-gradient(135deg,#00ff00,#00aa00)'}else{if(currentBox&&currentAnim!=='none')currentBox.classList.add('anim-'+currentAnim);btn.textContent='⏸️ PAUSE';btn.style.background='linear-gradient(135deg,#ff1493,#8a2be2)'}}
+function setAnim(btn,anim){document.querySelectorAll('.panels-right .btn-sm').forEach(b=>b.classList.remove('active'));btn.classList.add('active');currentAnim=anim;if(currentBox){currentBox.className='box';if(!paused&&anim!=='none')currentBox.classList.add('anim-'+anim)}}
+function setTextAnim(btn,anim){if(!currentBox)return;const ta=currentBox.querySelector('textarea');if(ta){ta.classList.remove('anim-wave','anim-glitch');if(anim!=='none')ta.classList.add('anim-'+anim)}}
+function setMotion(btn,motion){if(!currentBox)return;currentBox.classList.remove('anim-circle','anim-zigzag','anim-figure8','anim-orbit','anim-spiral','anim-wave-path');if(motion!=='none')currentBox.classList.add('anim-'+motion)}
+function setFrame(type){if(!currentBox)return;if(type==='single'){currentBox.style.boxShadow='0 0 50px rgba(255,20,147,1)'}else if(type==='double'){currentBox.style.boxShadow='0 0 0 5px rgba(138,43,226,0.5), 0 0 50px rgba(255,20,147,1)'}else if(type==='triple'){currentBox.style.boxShadow='0 0 0 3px rgba(138,43,226,0.5), 0 0 0 8px rgba(255,20,147,0.5), 0 0 50px rgba(255,20,147,1)'}else if(type==='neon'){currentBox.style.boxShadow='0 0 10px rgba(138,43,226,1), 0 0 20px rgba(138,43,226,0.8), 0 0 30px rgba(255,20,147,0.8), 0 0 50px rgba(255,20,147,1)'}}
+
+// BG EFFECTS
+let bgFxInterval = null;
+function setBgFx(fx){
+  if(bgFxInterval){clearInterval(bgFxInterval);bgFxInterval=null}
+  document.body.style.background='#000';
+  if(fx==='pulse'){
+    let h=0;
+    bgFxInterval=setInterval(()=>{
+      h=(h+1)%360;
+      document.body.style.background=`hsl(${h},50%,10%)`;
+    },50)
+  }else if(fx==='shift'){
+    let h=0;
+    bgFxInterval=setInterval(()=>{
+      h=(h+2)%360;
+      document.body.style.background=`linear-gradient(45deg,hsl(${h},70%,15%),hsl(${(h+60)%360},70%,15%))`;
+    },100)
+  }else if(fx==='hypno'){
+    let r=0;
+    bgFxInterval=setInterval(()=>{
+      r=(r+5)%360;
+      document.body.style.background=`conic-gradient(from ${r}deg,#000,#8a2be2,#ff1493,#000)`;
+    },50)
+  }
+}
+
+// MEDIA
+function upImg(e){const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=ev=>{const img=document.createElement('img');img.src=ev.target.result;currentBox.innerHTML='';currentBox.appendChild(img)};r.readAsDataURL(f)}
+function upVid(e){const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=ev=>{const vid=document.createElement('video');vid.src=ev.target.result;vid.controls=true;vid.loop=true;currentBox.innerHTML='';currentBox.appendChild(vid)};r.readAsDataURL(f)}
+function clearMedia(){if(!currentBox)return;currentBox.innerHTML='';const ta=document.createElement('textarea');ta.placeholder='Type...';ta.id='boxText';ta.style.fontSize='32px';currentBox.appendChild(ta);ta.focus()}
+function clearBox(){if(!currentBox)return;if(confirm('Delete?')){currentBox.remove();currentBox=null}}
+
+// FLYER
+let chopModeActive = false;
+let chopData = null; // Store original chop data
+function upFlyer(e){
+  const f=e.target.files[0];
+  if(!f)return;
+  const r=new FileReader();
+  r.onload=ev=>{
+    if(!bgFlyer){
+      bgFlyer=document.createElement('div');
+      bgFlyer.className='bg-flyer';
+      document.body.insertBefore(bgFlyer,document.body.firstChild);
+    }
+    bgFlyer.style.backgroundImage=`url(${ev.target.result})`;
+    bgFlyer.dataset.imageUrl = ev.target.result;
+    alert('✅ Flyer loaded!\n\nClick ✂️ button to start chopping pieces!');
+  };
+  r.readAsDataURL(f);
+}
+
+function clearFlyer(){
+  if(bgFlyer){
+    bgFlyer.remove();
+    bgFlyer=null;
+    chopModeActive=false;
+  }
+}
+
+function smartChop(){
+  if(!bgFlyer)return alert('📄 Upload flyer first!');
+  chopModeActive=!chopModeActive;
+  
+  if(chopModeActive){
+    bgFlyer.style.pointerEvents='all';
+    bgFlyer.style.cursor='crosshair';
+    bgFlyer.style.border='3px dashed #ff1493';
+    alert('✂️ CHOP MODE ON!\n\nClick anywhere on flyer to cut a piece.\nThen ADJUST to get exactly what you want!');
+    bgFlyer.onclick=chopFlyer;
+  }else{
+    bgFlyer.style.pointerEvents='none';
+    bgFlyer.style.border='none';
+    bgFlyer.style.cursor='default';
+    bgFlyer.onclick=null;
+    alert('✂️ Chop mode OFF');
+  }
+}
+
+function chopFlyer(e){
+  if(!chopModeActive)return;
+  if(currentBox)return alert('⚠️ Save current box first!');
+  
+  // Get click position on flyer
+  const rect=bgFlyer.getBoundingClientRect();
+  const clickX=e.clientX-rect.left;
+  const clickY=e.clientY-rect.top;
+  
+  // Create new box with flyer piece
+  const box=document.createElement('div');
+  box.className='box';
+  box.id='currentBox';
+  box.style.width='200px';
+  box.style.height='200px';
+  box.style.left=e.clientX+'px';
+  box.style.top=e.clientY+'px';
+  box.style.transform='none';
+  
+  // Use the flyer image as background
+  box.style.backgroundImage=bgFlyer.style.backgroundImage;
+  box.style.backgroundSize=rect.width+'px '+rect.height+'px';
+  box.style.backgroundPosition=`-${clickX-100}px -${clickY-100}px`;
+  box.style.backgroundRepeat='no-repeat';
+  
+  // Store original chop data for adjustment
+  chopData = {
+    imageUrl: bgFlyer.style.backgroundImage,
+    flyerWidth: rect.width,
+    flyerHeight: rect.height,
+    clickX: clickX,
+    clickY: clickY,
+    offsetX: 0,
+    offsetY: 0,
+    zoom: 100
+  };
+  
+  document.body.appendChild(box);
+  currentBox=box;
+  currentBox.dataset.isChoppedPiece = 'true';
+  
+  // Show adjustment panel
+  document.getElementById('chopAdjustPanel').style.display='block';
+  document.getElementById('chopXSlider').value = 0;
+  document.getElementById('chopYSlider').value = 0;
+  document.getElementById('chopZSlider').value = 100;
+  document.getElementById('chopXVal').textContent = '0px';
+  document.getElementById('chopYVal').textContent = '0px';
+  document.getElementById('chopZVal').textContent = '100%';
+  
+  // Turn off chop mode
+  chopModeActive=false;
+  bgFlyer.style.pointerEvents='none';
+  bgFlyer.style.border='none';
+  bgFlyer.onclick=null;
+  
+  alert(`✅ Chopped!\n\nNow use the ADJUST panel to:\n• Move X/Y to get exact piece\n• Zoom in/out\n• Then add animations & effects!\n• Click LOCK IT when perfect!`);
+}
+
+function adjustChopX() {
+  if (!currentBox || !chopData) return;
+  const val = document.getElementById('chopXSlider').value;
+  document.getElementById('chopXVal').textContent = val + 'px';
+  chopData.offsetX = parseInt(val);
+  updateChopPosition();
+}
+
+function adjustChopY() {
+  if (!currentBox || !chopData) return;
+  const val = document.getElementById('chopYSlider').value;
+  document.getElementById('chopYVal').textContent = val + 'px';
+  chopData.offsetY = parseInt(val);
+  updateChopPosition();
+}
+
+function adjustChopZoom() {
+  if (!currentBox || !chopData) return;
+  const val = document.getElementById('chopZSlider').value;
+  document.getElementById('chopZVal').textContent = val + '%';
+  chopData.zoom = parseInt(val);
+  updateChopPosition();
+}
+
+function updateChopPosition() {
+  if (!currentBox || !chopData) return;
+  
+  const boxWidth = parseInt(currentBox.style.width);
+  const boxHeight = parseInt(currentBox.style.height);
+  
+  const scale = chopData.zoom / 100;
+  const scaledFlyerWidth = chopData.flyerWidth * scale;
+  const scaledFlyerHeight = chopData.flyerHeight * scale;
+  
+  const posX = -(chopData.clickX * scale - boxWidth/2) + chopData.offsetX;
+  const posY = -(chopData.clickY * scale - boxHeight/2) + chopData.offsetY;
+  
+  currentBox.style.backgroundSize = `${scaledFlyerWidth}px ${scaledFlyerHeight}px`;
+  currentBox.style.backgroundPosition = `${posX}px ${posY}px`;
+}
+
+function lockChop() {
+  document.getElementById('chopAdjustPanel').style.display='none';
+  chopData = null;
+  alert('🔒 Chopped piece locked!\n\nNow add animations, effects, resize, etc!\nAll controls work on chopped pieces!');
+}
+
+// MUSIC SYNC
+function upMusic(e){
+  const f=e.target.files[0];
+  if(!f)return;
+  audioElement=new Audio();
+  audioElement.src=URL.createObjectURL(f);
+  if(!audioContext){
+    audioContext=new (window.AudioContext||window.webkitAudioContext)();
+    analyser=audioContext.createAnalyser();
+    analyser.fftSize=256;
+    audioSource=audioContext.createMediaElementSource(audioElement);
+    audioSource.connect(analyser);
+    analyser.connect(audioContext.destination);
+    dataArray=new Uint8Array(analyser.frequencyBinCount);
+  }
+  document.getElementById('playMusic').style.display='block';
+  document.getElementById('musicViz').style.display='block';
+  const bars=document.getElementById('vizBars');
+  bars.innerHTML='';
+  for(let i=0;i<20;i++){
+    const bar=document.createElement('div');
+    bar.className='viz-bar';
+    bars.appendChild(bar);
+  }
+  alert('🎵 Music loaded! Click PLAY to sync!');
+}
+
+function toggleMusic(){
+  if(isPlaying){
+    audioElement.pause();
+    isPlaying=false;
+    document.getElementById('playMusic').textContent='▶️ PLAY';
+    cancelAnimationFrame(musicFrame);
+  }else{
+    audioElement.play();
+    isPlaying=true;
+    document.getElementById('playMusic').textContent='⏸️ PAUSE';
+    detectBeat();
+  }
+}
+
+let musicFrame;
+let lastBeatTime = 0;
+function detectBeat(){
+  if(!isPlaying)return;
+  analyser.getByteFrequencyData(dataArray);
+  const bass=dataArray.slice(0,10).reduce((a,b)=>a+b)/10;
+  
+  // Update visualizer
+  const bars=document.querySelectorAll('.viz-bar');
+  for(let i=0;i<bars.length;i++){
+    const val=dataArray[i*4]||0;
+    bars[i].style.height=(val/255*100)+'%';
+  }
+  
+  // BEAT DETECTION
+  const now = Date.now();
+  if(bass>180 && now - lastBeatTime > 200){
+    lastBeatTime = now;
+    const strength=beatStrength/100;
+    
+    // Beat pulse on boxes based on mode
+    if (beatMode === 'letters') {
+      // LETTER-BY-LETTER PULSE
+      document.querySelectorAll('.box').forEach(box=>{
+        const ta = box.querySelector('textarea');
+        if (ta && ta.value) {
+          // Split text into letters and pulse each
+          const text = ta.value;
+          ta.style.display = 'none';
+          
+          if (!box.querySelector('.letter-container')) {
+            const container = document.createElement('div');
+            container.className = 'letter-container';
+            container.style.cssText = 'display:flex;flex-wrap:wrap;justify-content:center;align-items:center;width:100%;height:100%;padding:20px';
+            text.split('').forEach((char, i) => {
+              const span = document.createElement('span');
+              span.textContent = char === ' ' ? '\u00A0' : char;
+              span.style.cssText = `font-size:${ta.style.fontSize||'32px'};color:${ta.style.color||'#fff'};font-weight:bold;display:inline-block;transition:all 0.1s`;
+              container.appendChild(span);
+              
+              // Stagger the pulse
+              setTimeout(() => {
+                span.style.transform = `scale(${1 + strength * 0.4})`;
+                span.style.color = `hsl(${Math.random()*360}, 100%, 70%)`;
+                setTimeout(() => {
+                  span.style.transform = 'scale(1)';
+                  span.style.color = ta.style.color || '#fff';
+                }, 100);
+              }, i * 30);
+            });
+            box.appendChild(container);
+          } else {
+            // Pulse existing letters
+            const letters = box.querySelectorAll('.letter-container span');
+            letters.forEach((span, i) => {
+              setTimeout(() => {
+                span.style.transform = `scale(${1 + strength * 0.4})`;
+                span.style.color = `hsl(${Math.random()*360}, 100%, 70%)`;
+                setTimeout(() => {
+                  span.style.transform = 'scale(1)';
+                  span.style.color = 'white';
+                }, 100);
+              }, i * 30);
+            });
+          }
+        }
+      });
+    } else if (beatMode === 'full') {
+      // FULL BOX PULSE
+      document.querySelectorAll('.box').forEach(box=>{
+        box.style.transform=box.style.transform.replace(/scale\([^)]+\)/,'')+` scale(${1+strength*0.2})`;
+        setTimeout(()=>{
+          box.style.transform=box.style.transform.replace(/scale\([^)]+\)/,'');
+        },150);
+      });
+    }
+    
+    // Background beat sync
+    if(bgFlyer){
+      bgFlyer.style.filter=`brightness(${1+strength*0.3})`;
+      setTimeout(()=>{bgFlyer.style.filter='brightness(1)'},150);
+    }
+  }
+  
+  musicFrame=requestAnimationFrame(detectBeat);
+}
+
+// BEAT SYNC MODES
+function setBeatMode(mode) {
+  beatMode = mode;
+}
+
+// BREATHING BACKGROUNDS
+function setBgBreathing(type) {
+  if (!bgFlyer && type !== 'none') {
+    // Create breathing background layer
+    bgFlyer = document.createElement('div');
+    bgFlyer.className = 'bg-flyer bg-breathing';
+    document.body.insertBefore(bgFlyer, document.body.firstChild);
+    breathingBgActive = true;
+  }
+  
+  if (bgFlyer && breathingBgActive) {
+    bgFlyer.classList.remove('bg-mesh', 'bg-waves', 'bg-particles');
+    if (type === 'mesh') {
+      bgFlyer.classList.add('bg-mesh');
+      document.getElementById('bgType').textContent = 'Mesh';
+    } else if (type === 'waves') {
+      bgFlyer.classList.add('bg-waves');
+      document.getElementById('bgType').textContent = 'Waves';
+    } else if (type === 'particles') {
+      bgFlyer.classList.add('bg-particles');
+      document.getElementById('bgType').textContent = 'Particles';
+    } else if (type === 'none') {
+      if (breathingBgActive && !bgFlyer.style.backgroundImage) {
+        bgFlyer.remove();
+        bgFlyer = null;
+        breathingBgActive = false;
+      }
+      document.getElementById('bgType').textContent = 'Normal';
+    }
+  }
+}
+
+// FLYER MODE TOGGLE
+function toggleFlyerMode() {
+  flyerModeActive = !flyerModeActive;
+  
+  if (flyerModeActive) {
+    // Create full-screen flyer canvas
+    const flyerCanvas = document.createElement('div');
+    flyerCanvas.id = 'flyerCanvas';
+    flyerCanvas.className = 'flyer-mode';
+    document.body.appendChild(flyerCanvas);
+    alert('📐 FLYER MODE!\n\nFull-screen flyer canvas active.\nAll boxes now appear on the flyer!\nClick again to exit.');
+  } else {
+    const flyerCanvas = document.getElementById('flyerCanvas');
+    if (flyerCanvas) flyerCanvas.remove();
+    alert('📦 BOX MODE!\n\nBack to individual boxes.');
+  }
+}
+
+// TEMPLATES
+function saveBox(){
+  if(!currentBox)return;
+  finishedBoxes.push(currentBox);
+  currentBox.style.cursor='default';
+  currentBox.style.pointerEvents='none';
+  currentBox=null;
+  alert('✅ Box saved!');
+}
+
+function saveTemplate(){
+  currentTemplate={
+    boxes:finishedBoxes.map(box=>({
+      width:box.style.width,
+      height:box.style.height,
+      left:box.style.left,
+      top:box.style.top,
+      animation:box.className,
+      content:box.innerHTML
+    })),
+    flyer:bgFlyer?bgFlyer.style.backgroundImage:null
+  };
+  alert('📋 Template saved! Click VARIATION to generate similar versions!');
+}
+
+function generateVar(){
+  if(!currentTemplate)return alert('Save a template first!');
+  alert('🎲 GENERATING VARIATION!\n\nCreating new version with:\n• Different colors\n• Random animations\n• Varied positions\n• New effects\n\n(Full feature coming soon!)');
+}
+
+// AUTOMATION RECORDING
+function startRecord() {
+  if (!currentBox) return alert('⚠️ Create a box first to record automation!');
+  
+  isRecording = true;
+  recordedActions = [];
+  recordStartTime = Date.now();
+  
+  document.getElementById('recordBtn').style.display = 'none';
+  document.getElementById('stopBtn').style.display = 'block';
+  document.getElementById('recordStatus').textContent = '🔴 Recording...';
+  document.querySelector('.record-panel').classList.add('recording');
+  
+  alert('🔴 RECORDING!\n\nMove sliders, click buttons, change anything!\nAll your actions are being recorded.\n\nClick STOP when done!');
+  
+  // Monitor all slider changes
+  document.querySelectorAll('.sldr').forEach(slider => {
+    slider.addEventListener('input', recordSliderAction);
+  });
+  
+  // Monitor color changes
+  document.querySelectorAll('.clr').forEach(color => {
+    color.addEventListener('change', recordColorAction);
+  });
+}
+
+function recordSliderAction(e) {
+  if (!isRecording) return;
+  const timestamp = Date.now() - recordStartTime;
+  recordedActions.push({
+    type: 'slider',
+    id: e.target.id,
+    value: e.target.value,
+    timestamp: timestamp
+  });
+}
+
+function recordColorAction(e) {
+  if (!isRecording) return;
+  const timestamp = Date.now() - recordStartTime;
+  recordedActions.push({
+    type: 'color',
+    id: e.target.id,
+    value: e.target.value,
+    timestamp: timestamp
+  });
+}
+
+function stopRecord() {
+  if (!isRecording) return;
+  
+  isRecording = false;
+  
+  document.getElementById('recordBtn').style.display = 'block';
+  document.getElementById('stopBtn').style.display = 'none';
+  document.getElementById('playAutoBtn').style.display = 'block';
+  document.getElementById('clearAutoBtn').style.display = 'block';
+  document.querySelector('.record-panel').classList.remove('recording');
+  
+  const duration = (Date.now() - recordStartTime) / 1000;
+  document.getElementById('recordStatus').textContent = `✅ Recorded ${recordedActions.length} actions (${duration.toFixed(1)}s)`;
+  
+  // Remove event listeners
+  document.querySelectorAll('.sldr').forEach(slider => {
+    slider.removeEventListener('input', recordSliderAction);
+  });
+  document.querySelectorAll('.clr').forEach(color => {
+    color.removeEventListener('change', recordColorAction);
+  });
+  
+  alert(`✅ RECORDING STOPPED!\n\nRecorded: ${recordedActions.length} actions\nDuration: ${duration.toFixed(1)} seconds\n\nClick PLAY LOOP to repeat it forever!`);
+}
+
+function playAuto() {
+  if (recordedActions.length === 0) return alert('No automation recorded!');
+  if (!currentBox) return alert('⚠️ Create a box first!');
+  
+  if (autoPlayInterval) {
+    // Stop playing
+    clearInterval(autoPlayInterval);
+    autoPlayInterval = null;
+    document.getElementById('playAutoBtn').textContent = '▶️ PLAY LOOP';
+    document.getElementById('recordStatus').textContent = '⏸️ Stopped';
+    return;
+  }
+  
+  // Start playing loop
+  document.getElementById('playAutoBtn').textContent = '⏸️ STOP LOOP';
+  document.getElementById('recordStatus').textContent = '🔁 Looping...';
+  
+  autoPlayIndex = 0;
+  const totalDuration = recordedActions[recordedActions.length - 1].timestamp;
+  
+  // Play through all actions
+  function playNextAction() {
+    if (autoPlayIndex >= recordedActions.length) {
+      // Loop back to start
+      autoPlayIndex = 0;
+      setTimeout(playNextAction, 100); // Small gap before loop
+      return;
+    }
+    
+    const action = recordedActions[autoPlayIndex];
+    const nextAction = recordedActions[autoPlayIndex + 1];
+    
+    // Execute action
+    if (action.type === 'slider') {
+      const slider = document.getElementById(action.id);
+      if (slider) {
+        slider.value = action.value;
+        slider.dispatchEvent(new Event('input'));
+      }
+    } else if (action.type === 'color') {
+      const color = document.getElementById(action.id);
+      if (color) {
+        color.value = action.value;
+        color.dispatchEvent(new Event('change'));
+      }
+    }
+    
+    autoPlayIndex++;
+    
+    // Schedule next action
+    if (nextAction) {
+      const delay = nextAction.timestamp - action.timestamp;
+      setTimeout(playNextAction, delay);
+    } else {
+      // End of sequence, loop
+      setTimeout(playNextAction, 200);
+    }
+  }
+  
+  playNextAction();
+  
+  alert('🔁 AUTOMATION PLAYING!\n\nYour recorded sequence is looping!\n\nClick STOP LOOP to stop.');
+}
+
+function clearAuto() {
+  if (autoPlayInterval) {
+    clearInterval(autoPlayInterval);
+    autoPlayInterval = null;
+  }
+  
+  recordedActions = [];
+  autoPlayIndex = 0;
+  
+  document.getElementById('playAutoBtn').style.display = 'none';
+  document.getElementById('clearAutoBtn').style.display = 'none';
+  document.getElementById('playAutoBtn').textContent = '▶️ PLAY LOOP';
+  document.getElementById('recordStatus').textContent = '';
+  
+  alert('🗑️ Automation cleared!');
+}
+
+// SCREEN RECORDER - CANVAS ONLY
+async function startScreenRecord() {
+  try {
+    // Instead of capturing whole screen, we'll use canvas recording
+    const canvas = document.createElement('canvas');
+    canvas.width = 1920;
+    canvas.height = 1080;
+    const ctx = canvas.getContext('2d');
+    
+    // Create a MediaStream from canvas
+    const canvasStream = canvas.captureStream(30); // 30 FPS
+    
+    mediaRecorder = new MediaRecorder(canvasStream, {
+      mimeType: 'video/webm;codecs=vp9',
+      videoBitsPerSecond: 5000000
+    });
+    
+    recordedChunks = [];
+    
+    mediaRecorder.ondataavailable = (e) => {
+      if (e.data.size > 0) {
+        recordedChunks.push(e.data);
+      }
+    };
+    
+    mediaRecorder.onstop = () => {
+      document.getElementById('downloadBtn').style.display = 'block';
+      document.getElementById('screenStatus').textContent = '✅ Ready!';
+      stopCanvasRecording();
+    };
+    
+    mediaRecorder.start();
+    
+    // Start capturing the workspace to canvas
+    let recordingActive = true;
+    function captureFrame() {
+      if (!recordingActive) return;
+      
+      // Clear canvas
+      ctx.fillStyle = '#000';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      
+      // Draw background if exists
+      if (bgFlyer && bgFlyer.style.backgroundImage) {
+        // Draw background flyer
+        ctx.globalAlpha = parseFloat(bgFlyer.style.opacity) || 0.5;
+        // Note: Can't directly draw background-image, would need to convert
+        ctx.globalAlpha = 1;
+      }
+      
+      // Draw all boxes
+      document.querySelectorAll('.box').forEach(box => {
+        const rect = box.getBoundingClientRect();
+        const x = rect.left;
+        const y = rect.top;
+        const w = rect.width;
+        const h = rect.height;
+        
+        // Draw box background
+        ctx.fillStyle = box.style.background || 'rgba(20,20,20,0.95)';
+        ctx.fillRect(x, y, w, h);
+        
+        // Draw box border
+        ctx.strokeStyle = box.style.borderColor || '#ff1493';
+        ctx.lineWidth = 4;
+        ctx.strokeRect(x, y, w, h);
+        
+        // Draw text
+        const ta = box.querySelector('textarea');
+        if (ta && ta.value) {
+          ctx.fillStyle = ta.style.color || '#fff';
+          ctx.font = `${ta.style.fontSize || '32px'} Arial`;
+          ctx.textAlign = 'center';
+          ctx.fillText(ta.value, x + w/2, y + h/2);
+        }
+      });
+      
+      requestAnimationFrame(captureFrame);
+    }
+    
+    captureFrame();
+    
+    window.stopCanvasRecording = () => {
+      recordingActive = false;
+    };
+    
+    document.getElementById('screenRecBtn').style.display = 'none';
+    document.getElementById('screenStopBtn').style.display = 'block';
+    document.getElementById('screenStatus').textContent = '🔴 Recording...';
+    document.querySelector('.screen-recorder').classList.add('recording');
+    
+    alert('🎥 RECORDING FLYER!\n\nCapturing only the flyer area!\nControls are NOT in the video!\n\nClick STOP when done!');
+  } catch (err) {
+    console.error(err);
+    alert('❌ Recording failed: ' + err.message);
+  }
+}
+
+function stopScreenRecord() {
+  if (mediaRecorder && mediaRecorder.state !== 'inactive') {
+    mediaRecorder.stop();
+    
+    document.getElementById('screenRecBtn').style.display = 'block';
+    document.getElementById('screenStopBtn').style.display = 'none';
+    document.querySelector('.screen-recorder').classList.remove('recording');
+    
+    alert('⏹️ Recording stopped! Click DOWNLOAD to save!');
+  }
+}
+
+function downloadVideo() {
+  const blob = new Blob(recordedChunks, {type: 'video/webm'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `flyer-animation-${Date.now()}.webm`;
+  a.click();
+  URL.revokeObjectURL(url);
+  
+  document.getElementById('downloadBtn').style.display = 'none';
+  document.getElementById('screenStatus').textContent = '';
+  recordedChunks = [];
+  
+  alert('💾 Video downloaded! Ready to post!');
+}
+
+// RANDOMIZE EVERYTHING
+function randomizeEverything() {
+  // Randomize all existing boxes
+  document.querySelectorAll('.box').forEach(box => {
+    // Random size
+    box.style.width = (Math.random() * 500 + 50) + 'px';
+    box.style.height = (Math.random() * 400 + 50) + 'px';
+    
+    // Random position
+    box.style.left = (Math.random() * (window.innerWidth - 200)) + 'px';
+    box.style.top = (Math.random() * (window.innerHeight - 200)) + 'px';
+    box.style.transform = 'none';
+    
+    // Random colors
+    const randomColor = () => '#' + Math.floor(Math.random() * 16777215).toString(16).padStart(6, '0');
+    box.style.borderColor = randomColor();
+    box.style.background = randomColor();
+    box.style.boxShadow = `0 0 ${Math.random() * 60 + 20}px ${randomColor()}`;
+    
+    // Random animation
+    const anims = ['spin', 'pulse', 'bounce', 'shake', 'glow', 'windmill', 'flip3d', 'spin3d'];
+    box.className = 'box';
+    box.classList.add('anim-' + anims[Math.floor(Math.random() * anims.length)]);
+    
+    // Random rotation
+    box.style.transform = `rotate(${Math.random() * 360}deg)`;
+    
+    const ta = box.querySelector('textarea');
+    if (ta) {
+      ta.style.color = randomColor();
+      ta.style.fontSize = (Math.random() * 60 + 20) + 'px';
+    }
+  });
+  
+  // Randomize background
+  if (bgFlyer) {
+    const bgs = ['mesh', 'waves', 'particles'];
+    setBgBreathing(bgs[Math.floor(Math.random() * bgs.length)]);
+  }
+  
+  alert('🎲 EVERYTHING RANDOMIZED!\n\nNext level chaos mode activated!');
+}
+
+// POLISH EVERYTHING - THE ULTIMATE FINISHING TOUCH
+function polishEverything() {
+  // Add 3D pop effect to EVERYTHING
+  document.querySelectorAll('.box').forEach((box, i) => {
+    setTimeout(() => {
+      // Massive glow
+      box.style.boxShadow = '0 0 80px rgba(255,20,147,1), 0 0 120px rgba(138,43,226,1), 0 0 160px rgba(0,255,255,1)';
+      
+      // 3D transform
+      box.style.transform = `perspective(1000px) rotateX(${Math.sin(i) * 15}deg) rotateY(${Math.cos(i) * 15}deg) scale(1.1)`;
+      
+      // Brighten
+      box.style.filter = 'brightness(1.5) contrast(1.3) saturate(1.5)';
+      
+      // Border glow
+      box.style.border = '6px solid rgba(255,255,255,0.9)';
+      
+      // Animate in
+      box.style.transition = 'all 0.8s cubic-bezier(0.68, -0.55, 0.265, 1.55)';
+      
+      setTimeout(() => {
+        box.style.transform = `perspective(1000px) rotateX(0) rotateY(0) scale(1.05)`;
+      }, 100);
+    }, i * 100);
+  });
+  
+  // Background polish
+  if (bgFlyer) {
+    bgFlyer.style.filter = 'brightness(1.3) contrast(1.2) saturate(1.4)';
+    bgFlyer.style.opacity = '0.8';
+  } else {
+    // Add emergency background
+    document.body.style.background = 'radial-gradient(circle, rgba(138,43,226,0.3), rgba(255,20,147,0.2), #000)';
+  }
+  
+  // Add sparkle effect
+  for (let i = 0; i < 30; i++) {
+    setTimeout(() => {
+      const sparkle = document.createElement('div');
+      sparkle.style.cssText = `
+        position:fixed;
+        width:4px;
+        height:4px;
+        background:#fff;
+        border-radius:50%;
+        left:${Math.random() * 100}%;
+        top:${Math.random() * 100}%;
+        z-index:20000;
+        box-shadow:0 0 10px #fff;
+        animation:sparkle-fade 1.5s ease-out forwards;
+      `;
+      document.body.appendChild(sparkle);
+      setTimeout(() => sparkle.remove(), 1500);
+    }, i * 50);
+  }
+  
+  // Add flash effect
+  const flash = document.createElement('div');
+  flash.style.cssText = `
+    position:fixed;
+    top:0;
+    left:0;
+    width:100%;
+    height:100%;
+    background:radial-gradient(circle, rgba(255,255,255,0.8), transparent);
+    z-index:15000;
+    pointer-events:none;
+    animation:flash-out 1s ease-out forwards;
+  `;
+  document.body.appendChild(flash);
+  setTimeout(() => flash.remove(), 1000);
+  
+  alert('💎 POLISHED!\n\nEverything now has:\n• Massive 3D glow\n• Bright pop effect\n• Professional finish\n• Can\'t-miss presence\n\nNOBODY ELSE HAS THIS! 🔥');
+}
+
+// Add CSS animations for polish
+const polishStyle = document.createElement('style');
+polishStyle.textContent = `
+@keyframes sparkle-fade {
+  0% {transform:scale(0);opacity:1}
+  50% {transform:scale(1.5);opacity:1}
+  100% {transform:scale(0);opacity:0}
+}
+@keyframes flash-out {
+  0% {opacity:1}
+  100% {opacity:0}
+}
+`;
+document.head.appendChild(polishStyle);
+
+// SAVE PROJECT
+function saveProject() {
+  const projectName = prompt('Name this project:', 'My Flyer') || 'My Flyer';
+  
+  const project = {
+    name: projectName,
+    boxes: Array.from(document.querySelectorAll('.box')).map(box => ({
+      html: box.outerHTML,
+      left: box.style.left,
+      top: box.style.top,
+      transform: box.style.transform
+    })),
+    bgFlyer: bgFlyer ? {
+      backgroundImage: bgFlyer.style.backgroundImage,
+      opacity: bgFlyer.style.opacity,
+      className: bgFlyer.className
+    } : null,
+    bgColor: document.body.style.background,
+    beatMode: beatMode,
+    beatStrength: beatStrength
+  };
+  
+  localStorage.setItem('currentProject', JSON.stringify(project));
+  alert(`💾 "${projectName}" saved!\n\nClick SAVE AS to save as different version.`);
+}
+
+function saveAs() {
+  const projectName = prompt('Save as new name:', 'My Flyer Copy') || 'My Flyer Copy';
+  
+  const project = {
+    name: projectName,
+    boxes: Array.from(document.querySelectorAll('.box')).map(box => ({
+      html: box.outerHTML,
+      left: box.style.left,
+      top: box.style.top,
+      transform: box.style.transform
+    })),
+    bgFlyer: bgFlyer ? {
+      backgroundImage: bgFlyer.style.backgroundImage,
+      opacity: bgFlyer.style.opacity,
+      className: bgFlyer.className
+    } : null,
+    bgColor: document.body.style.background,
+    beatMode: beatMode,
+    beatStrength: beatStrength
+  };
+  
+  // Save to unique key
+  const savedProjects = JSON.parse(localStorage.getItem('savedProjects') || '[]');
+  savedProjects.push(project);
+  localStorage.setItem('savedProjects', JSON.stringify(savedProjects));
+  
+  alert(`💾 "${projectName}" saved as new version!\n\nTotal saved: ${savedProjects.length}`);
+}
+
+function loadProject() {
+  const project = JSON.parse(localStorage.getItem('currentProject'));
+  if (!project) return alert('No saved project!');
+  
+  // Clear current
+  document.querySelectorAll('.box').forEach(box => box.remove());
+  
+  // Restore boxes
+  project.boxes.forEach(boxData => {
+    const temp = document.createElement('div');
+    temp.innerHTML = boxData.html;
+    const box = temp.firstChild;
+    box.style.left = boxData.left;
+    box.style.top = boxData.top;
+    box.style.transform = boxData.transform;
+    document.body.appendChild(box);
+  });
+  
+  // Restore background
+  if (project.bgFlyer && bgFlyer) {
+    bgFlyer.style.backgroundImage = project.bgFlyer.backgroundImage;
+    bgFlyer.style.opacity = project.bgFlyer.opacity;
+    bgFlyer.className = project.bgFlyer.className;
+  }
+  document.body.style.background = project.bgColor;
+  beatMode = project.beatMode || 'off';
+  beatStrength = project.beatStrength || 50;
+  
+  alert(`📂 "${project.name}" loaded!`);
+}
+
+// Auto-save state before major actions
+const originalRandomize = randomizeEverything;
+randomizeEverything = function() {
+  saveState();
+  originalRandomize();
+};
+
+const originalPolish = polishEverything;
+polishEverything = function() {
+  saveState();
+  originalPolish();
+};
+
+// LAYER SWITCHING
+function switchLayer(layer) {
+  document.querySelectorAll('.layer-btn').forEach((btn, i) => {
+    btn.classList.remove('active');
+    if (i + 1 === layer) btn.classList.add('active');
+  });
+  
+  document.querySelector('.panels-left.layer-1').classList.remove('active');
+  document.querySelector('.panels-left.layer-2').classList.remove('active');
+  document.querySelector(`.panels-left.layer-${layer}`).classList.add('active');
+}
+
+// TEXT EFFECTS
+function setTextEffect(effect) {
+  if (!currentBox) return alert('Create a box first!');
+  const ta = currentBox.querySelector('textarea');
+  if (!ta) return;
+  ta.style.animation = '';
+  if (effect === 'wave') ta.style.animation = 'text-wave 2s ease-in-out infinite';
+  else if (effect === 'glitch') ta.style.animation = 'text-glitch 0.5s ease-in-out infinite';
+  else if (effect === 'float') ta.style.animation = 'text-float 3s ease-in-out infinite';
+}
+
+// APPLE TEXT
+function appleTextBig() { if (!currentBox) return; const ta = currentBox.querySelector('textarea'); if (ta) ta.style.animation = 'apple-big 1s ease-in-out infinite'; }
+function appleTextSmall() { if (!currentBox) return; const ta = currentBox.querySelector('textarea'); if (ta) ta.style.animation = 'apple-small 1s ease-in-out infinite'; }
+function appleTextMorph() { if (!currentBox) return; const ta = currentBox.querySelector('textarea'); if (ta) ta.style.animation = 'apple-morph 2s ease-in-out infinite'; }
+function appleTextPulse() { if (!currentBox) return; const ta = currentBox.querySelector('textarea'); if (ta) ta.style.animation = 'apple-pulse 0.8s ease-in-out infinite'; }
+
+// PRESETS
+function loadPreset(preset) {
+  if (!currentBox) newBox();
+  const ta = currentBox.querySelector('textarea');
+  if (preset === 'club') {
+    setBgBreathing('mesh');
+    if (ta) { ta.value = 'CLUB NIGHT'; ta.style.fontSize = '60px'; ta.style.color = '#ff1493'; }
+    setBeatMode('letters');
+    setTextEffect('glitch');
+    currentBox.style.borderColor = '#8a2be2';
+  } else if (preset === 'neon') {
+    setBgBreathing('waves');
+    if (ta) { ta.value = 'NEON VIBES'; ta.style.fontSize = '50px'; ta.style.color = '#00ffff'; }
+    setBeatMode('full');
+    setTextEffect('wave');
+    currentBox.style.borderColor = '#00ffff';
+  } else if (preset === 'minimal') {
+    setBgBreathing('none');
+    if (ta) { ta.value = 'MINIMAL'; ta.style.fontSize = '40px'; ta.style.color = '#ffffff'; }
+    setBeatMode('off');
+    setTextEffect('none');
+  } else if (preset === 'wild') {
+    setBgBreathing('particles');
+    if (ta) { ta.value = 'WILD NIGHT'; ta.style.fontSize = '70px'; ta.style.color = '#ff00ff'; }
+    setBeatMode('letters');
+    setTextEffect('glitch');
+    document.getElementById('beatSlider').value = 100;
+    updateBeat();
+  }
+}
+
+// Add text FX CSS
+const tFx = document.createElement('style');
+tFx.textContent = '@keyframes text-wave{0%,100%{transform:translateY(0)}50%{transform:translateY(-20px)}}@keyframes text-glitch{0%,100%{transform:translateX(0) skew(0)}25%{transform:translateX(-5px) skew(-2deg)}75%{transform:translateX(5px) skew(2deg)}}@keyframes text-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-15px)}}@keyframes apple-big{0%,100%{transform:scale(1)}50%{transform:scale(1.3)}}@keyframes apple-small{0%,100%{transform:scale(1)}50%{transform:scale(0.7)}}@keyframes apple-morph{0%,100%{transform:scaleX(1) scaleY(1)}25%{transform:scaleX(1.2) scaleY(0.8)}75%{transform:scaleX(0.8) scaleY(1.2)}}@keyframes apple-pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:0.7;transform:scale(1.1)}}';
+document.head.appendChild(tFx);
+
+</script>
+
+</body>
+</html>
